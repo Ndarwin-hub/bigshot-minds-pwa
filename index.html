@@ -6,57 +6,61 @@
 <title>Bigshot Minds™</title><link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1120;color:#fff}body{min-height:100vh;display:grid;place-items:center;padding:24px}.panel{width:min(100%,440px);text-align:center;background:#111c30;border:1px solid #29364c;border-radius:24px;padding:30px 24px;box-shadow:0 18px 60px #0006}.logo{width:144px;height:144px;object-fit:contain;border-radius:22px;background:#fff;padding:4px}.brand{font-size:25px;font-weight:750;margin:18px 0 8px}.sub{color:#bdc8d8;line-height:1.55;margin:0 0 24px}.action{display:block;width:100%;border:0;border-radius:12px;padding:15px 18px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}.install{background:#b9e4c9;color:#10251a}.install:disabled{opacity:.7;cursor:wait}.open{background:#00e676;color:#062b16;margin-top:16px;font-weight:800;border:3px solid #ffd600;outline:2px solid #ffd600;outline-offset:3px;box-shadow:0 0 0 2px #ffd600,0 0 22px #ffd60088,0 7px 22px #00e67666}.open:active{background:#00c853}.hint{color:#c0ccdc;font-size:13px;margin-top:22px;line-height:1.55}.hint a{color:#b9e4c9;text-decoration:underline}</style></head>
-<body><main class="panel"><img class="logo" src="./icons/icon-512.png" alt="Bigshot Minds logo"><div class="brand">Bigshot Minds™</div><p class="sub">Install Bigshot Minds™ on your home screen, then open the official website.</p><button class="action install" id="install" type="button">Install Bigshot Minds™</button><a class="action open" href="https://sites.google.com/view/bigshot--minds/home" target="_blank" rel="noopener">Open Bigshot Minds Website</a><p class="hint" id="hint" aria-live="polite">Tap Install. If this page is inside another app, it will offer to open the full browser first.</p></main>
+<body><main class="panel"><img class="logo" src="./icons/icon-512.png" alt="Bigshot Minds logo"><div class="brand">Bigshot Minds™</div><p class="sub">Install Bigshot Minds™ on your home screen, then open the official website.</p><button class="action install" id="install" type="button">Install Bigshot Minds™</button><a class="action open" href="https://sites.google.com/view/bigshot--minds/home" target="_blank" rel="noopener">Open Bigshot Minds Website</a><p class="hint" id="hint" aria-live="polite">Tap Install. Your device will use its supported installation method.</p></main>
 <script>
 (function(){
   'use strict';
   var installPrompt = null;
   var installBtn = document.getElementById('install');
   var hint = document.getElementById('hint');
-  var pageUrl = 'https://ndarwin-hub.github.io/bigshot-minds-pwa/';
+  var apkUrl = './downloads/BigshotMinds.apk';
   var ua = navigator.userAgent || '';
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var isNativeApp = /BigshotMindsApp/i.test(ua);
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   function showMessage(message) { hint.textContent = message; }
-  function openFullChrome() {
-    var encodedFallback = encodeURIComponent(pageUrl);
-    var intentUrl = 'intent://ndarwin-hub.github.io/bigshot-minds-pwa/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodedFallback + ';end';
-    showMessage('Opening the full Chrome browser. Once the page loads, tap Install again or use Chrome menu ⋮ → Install app / Add to Home screen.');
-    window.location.href = intentUrl;
+  function downloadAndroidApp() {
+    showMessage('Downloading Bigshot Minds for Android. When the download finishes, open the APK and approve installation if Android asks.');
+    var link = document.createElement('a');
+    link.href = apkUrl;
+    link.download = 'BigshotMinds.apk';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
   window.addEventListener('beforeinstallprompt', function(event) {
     event.preventDefault();
     installPrompt = event;
-    installBtn.textContent = 'Install Bigshot Minds™';
   });
   window.addEventListener('appinstalled', function() {
     installPrompt = null;
     isStandalone = true;
     showMessage('Bigshot Minds™ has been installed.');
-    installBtn.textContent = 'App installed';
-    installBtn.disabled = true;
   });
   installBtn.addEventListener('click', async function() {
-    if (isStandalone) { showMessage('Bigshot Minds™ is already running as an installed app.'); return; }
+    if (isNativeApp) { showMessage('You are already using the installed Bigshot Minds™ app.'); return; }
+    if (isStandalone) { showMessage('Bigshot Minds™ is already installed on this device.'); return; }
     if (installPrompt) {
       installBtn.disabled = true;
       try {
         await installPrompt.prompt();
         var choice = await installPrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') showMessage('Installation accepted. Follow the confirmation shown by your device.');
-        else showMessage('Installation was not completed. You can tap Install again when ready.');
+        if (choice && choice.outcome === 'accepted') showMessage('Installation accepted. Follow your device confirmation.');
+        else showMessage('Installation was not completed. Tap Install again to retry.');
       } catch (error) {
-        showMessage('This browser did not open its install dialog. Use the browser menu to add this app to your home screen.');
+        if (isAndroid) downloadAndroidApp();
+        else showMessage('This browser could not open its installation prompt. Use the supported installation method for this device.');
       } finally { installPrompt = null; installBtn.disabled = false; }
       return;
     }
-    if (isAndroid) { openFullChrome(); return; }
+    if (isAndroid) { downloadAndroidApp(); return; }
     if (isIOS) {
-      showMessage('On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen. iOS does not provide the Android install prompt.');
+      showMessage('On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.');
       return;
     }
-    showMessage('This browser does not provide an automatic install prompt. Open this HTTPS page in a supported browser and use its Install app or Add to Home Screen command. Some older browsers only support a home-screen shortcut.');
+    showMessage('This browser does not provide automatic installation. Use its Install app or Add to Home Screen command if available.');
   });
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
@@ -64,11 +68,9 @@
         .then(function(registration) { return registration.update(); })
         .catch(function(error) {
           console.error('Service worker registration failed', error);
-          showMessage('App installation needs a browser that supports service workers. Open this page in an up-to-date browser.');
+          showMessage('The browser could not enable PWA installation. On Android, tap Install to download the app instead.');
         });
     });
-  } else {
-    showMessage('This browser does not support installable web apps. Open this page in a current browser that supports service workers.');
   }
 })();
 </script></body></html>

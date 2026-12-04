@@ -1,24 +1,13 @@
-# Bigshot Minds™ PWA
+# Bigshot Minds™ PWA and Android fallback
 
-An installable PWA shell for the published Bigshot Minds™ Google Sites website.
+The canonical installation page remains:
+https://ndarwin-hub.github.io/bigshot-minds-pwa/
 
-## Live content source
+The single Install button uses the browser's native PWA prompt when available. If an Android browser does not expose that prompt, the same button downloads the Android WebView APK from:
+https://ndarwin-hub.github.io/bigshot-minds-pwa/downloads/BigshotMinds.apk
 
-The application displays the original published website at:
-https://sites.google.com/view/bigshot-minds/home
+The APK loads the canonical PWA URL directly in Android WebView. It does not copy or redesign the page; the page's live HTML, CSS, assets, and content are served from the same URL. The launcher icon is fetched from the PWA's existing icons/icon-512.png asset during the build.
 
-The website is loaded live in an embedded browser frame. Published Google Sites changes are therefore sourced from the original site rather than copied into this repository. The service worker deliberately does not cache Google Sites responses.
+The Pages workflow builds the APK and deploys it with the PWA. Android 5.0+ is the declared minimum (API 21); actual compatibility depends on the device's installed Android System WebView. APK installation still requires the user to approve Android's install confirmation.
 
-## Installation
-
-Open the GitHub Pages URL in a supported browser (Android Chrome recommended), then use the browser's Install app / Add to Home screen command. The installed app name is Bigshot Minds™.
-
-## Updates and offline behavior
-
-GitHub Pages serves the PWA shell. The service worker caches only the shell and its assets, checks for updates, and removes older shell caches. Google Sites content requires an internet connection and is requested from the live source.
-
-Google Sites controls whether its pages may be embedded by other origins. If Google blocks framing in a browser, use the visible Open site link; the PWA cannot override Google's frame security policy. Full offline access to the Google Sites content is not guaranteed.
-
-## Branding
-
-The current repository icon asset is retained at icons/icon.svg. Replace it with the exact approved Bigshot Minds website logo asset when that source image is available; no unverified logo artwork is substituted.
+The APK is a WebView shell, so online access is required to load the canonical URL and the current page. Google Sites remains the external content destination linked from the PWA page.
