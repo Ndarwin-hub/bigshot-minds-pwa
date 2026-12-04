@@ -39,7 +39,7 @@ jobs:
             -o android/app/src/main/res/drawable-nodpi/ic_launcher.png
           test -s android/app/src/main/res/drawable-nodpi/ic_launcher.png
       - name: Build Android WebView APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: gradle -p android --no-daemon --stacktrace assembleDebug
       - name: Assemble GitHub Pages site
         run: |
           rm -rf _site
