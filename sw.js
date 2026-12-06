@@ -1,4 +1,4 @@
-const CACHE = "bigshot-minds-shell-v13";
+const CACHE = "bigshot-minds-shell-v14";
 const BASE = self.registration.scope;
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"].map(p => new URL(p, BASE).href);
 self.addEventListener("install", event => event.waitUntil((async () => { const cache = await caches.open(CACHE); await cache.addAll(SHELL); await self.skipWaiting(); })()));
