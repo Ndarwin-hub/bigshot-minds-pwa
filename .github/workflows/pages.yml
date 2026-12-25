@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/res/drawable-nodpi
           curl --fail --location --silent --show-error \
-            https://raw.githubusercontent.com/Ndarwin-hub/bigshot-minds-pwa/main/icons/icon-512.png \
+            https://raw.githubusercontent.com/Ndarwin-hub/bigshot-minds-pwa/main/icons/icon-maskable-512.png \
             -o android/app/src/main/res/drawable-nodpi/ic_launcher.png
           test -s android/app/src/main/res/drawable-nodpi/ic_launcher.png
       - name: Build Android WebView APK
