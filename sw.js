@@ -1,6 +1,6 @@
 const CACHE = "bigshot-minds-shell-v19";
 const BASE = self.registration.scope;
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"].map(p => new URL(p, BASE).href);
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"].map(p => new URL(p, BASE).href);
 self.addEventListener("install", event => event.waitUntil((async () => { const cache = await caches.open(CACHE); await cache.addAll(SHELL); await self.skipWaiting(); })()));
 self.addEventListener("activate", event => event.waitUntil((async () => { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith("bigshot-minds-shell-") && k !== CACHE).map(k => caches.delete(k))); await self.clients.claim(); })()));
 self.addEventListener("fetch", event => {
